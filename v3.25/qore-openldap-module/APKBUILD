@@ -1,0 +1,40 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-openldap-module
+pkgver=1.4.0_git20261229
+pkgrel=0
+_gitrev=develop
+pkgdesc="LDAP client (OpenLDAP) module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+subpackages="$pkgname-doc"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	cmake
+	cyrus-sasl-dev
+	openldap-dev
+	openssl-dev
+	pkgconf
+	qore-dev
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-openldap/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-openldap-$_gitrev"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l openldap -e '''
+			if (!get_module_hash().hasKey("openldap")) { throw "LOAD-ERROR", "openldap"; }
+		'''
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

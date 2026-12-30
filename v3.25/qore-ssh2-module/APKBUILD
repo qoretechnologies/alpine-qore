@@ -1,0 +1,38 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-ssh2-module
+pkgver=2.3.0_git20261229
+pkgrel=0
+_gitrev=develop
+pkgdesc="SSH2/SFTP client (libssh2) module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	cmake
+	libssh2-dev
+	openssl-dev
+	pkgconf
+	qore-dev
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-ssh2/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-ssh2-$_gitrev"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l ssh2 -e '
+			if (!get_module_hash().hasKey("ssh2")) { throw "LOAD-ERROR", "ssh2"; }
+		'
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

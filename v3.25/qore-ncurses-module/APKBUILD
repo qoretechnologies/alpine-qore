@@ -1,0 +1,37 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-ncurses-module
+pkgver=1.0.0_git20261229
+pkgrel=0
+_gitrev=develop
+pkgdesc="Terminal UI (ncurses) module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	cmake
+	ncurses-dev
+	pkgconf
+	qore-dev
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-ncurses/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-ncurses-$_gitrev"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l ncurses -e '''
+			if (!get_module_hash().hasKey("ncurses")) { throw "LOAD-ERROR", "ncurses"; }
+		'''
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

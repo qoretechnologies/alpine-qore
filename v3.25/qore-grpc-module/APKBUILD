@@ -1,0 +1,43 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-grpc-module
+pkgver=1.0.0_git20261229
+pkgrel=0
+_gitrev=develop
+pkgdesc="gRPC and Apache Arrow Flight module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	apache-arrow-dev
+	cmake
+	pkgconf
+	qore-dev
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-grpc/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-grpc-$_gitrev"
+
+prepare() {
+	default_prepare
+	# Alpine edge apache-arrow headers require C++20 (std::popcount).
+	sed -i 's/-std=c++17/-std=c++20/g' CMakeLists.txt
+}
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l grpc -e '''
+			if (!get_module_hash().hasKey("grpc")) { throw "LOAD-ERROR", "grpc"; }
+		'''
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

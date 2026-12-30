@@ -1,0 +1,50 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-zip-module
+pkgver=1.0.0_git20261229
+pkgrel=0
+_gitrev=develop
+_minizip_rev=947848cb1a05c13adf585498d9d43411af65a3a1
+pkgdesc="ZIP archive module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	bzip2-dev
+	cmake
+	openssl-dev
+	pkgconf
+	qore-dev
+	samurai
+	xz-dev
+	zlib-dev
+	"
+source="
+	$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-zip/archive/$_gitrev.tar.gz
+	minizip-ng-$_minizip_rev.tar.gz::https://github.com/zlib-ng/minizip-ng/archive/$_minizip_rev.tar.gz
+	"
+builddir="$srcdir/module-zip-$_gitrev"
+
+prepare() {
+	default_prepare
+	rm -rf "$builddir/src/minizip-ng"
+	mv "$srcdir/minizip-ng-$_minizip_rev" "$builddir/src/minizip-ng"
+}
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l zip -e '''
+			if (!get_module_hash().hasKey("zip")) { throw "LOAD-ERROR", "zip"; }
+		'''
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

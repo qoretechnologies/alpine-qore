@@ -1,0 +1,45 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-jni-module
+pkgver=2.6.0_git20261229
+pkgrel=0
+_gitrev=develop
+pkgdesc="Java Native Interface (JNI) module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	bzip2-dev
+	cmake
+	maven
+	openjdk21-jdk
+	pkgconf
+	python3
+	qore-dev
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-jni/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-jni-$_gitrev"
+
+build() {
+	export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+	export PATH="$JAVA_HOME/bin:$PATH"
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DQORE_JAVA_PROVIDER_SOURCE_ARCHIVE=ON
+	cmake --build build
+}
+
+check() {
+	export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+	export PATH="$JAVA_HOME/bin:$PATH"
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l jni -e '''
+			if (!get_module_hash().hasKey("jni")) { throw "LOAD-ERROR", "jni"; }
+		'''
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

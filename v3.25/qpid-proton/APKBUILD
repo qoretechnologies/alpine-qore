@@ -1,0 +1,39 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qpid-proton
+pkgver=0.40.0
+pkgrel=0
+pkgdesc="High-performance AMQP 1.0 messaging library (C and C++)"
+url="https://qpid.apache.org/proton/"
+arch="x86_64 aarch64"
+license="Apache-2.0"
+makedepends="
+	cmake
+	cyrus-sasl-dev
+	openssl-dev
+	python3
+	samurai
+	"
+subpackages="$pkgname-dev"
+source="$pkgname-$pkgver.tar.gz::https://github.com/apache/qpid-proton/archive/refs/tags/$pkgver.tar.gz"
+options="!check"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DLIB_SUFFIX="" \
+		-DBUILD_CPP=ON \
+		-DBUILD_PYTHON=OFF \
+		-DBUILD_RUBY=OFF \
+		-DBUILD_EXAMPLES=OFF \
+		-DBUILD_TESTING=OFF \
+		-DENABLE_WARNING_ERROR=OFF \
+		-DENABLE_BENCHMARKS=OFF \
+		-DENABLE_FUZZ_TESTING=OFF
+	cmake --build build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

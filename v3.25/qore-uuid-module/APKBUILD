@@ -1,0 +1,37 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-uuid-module
+pkgver=1.5.0_git20261229
+pkgrel=0
+_gitrev=develop
+pkgdesc="UUID generation and parsing module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	cmake
+	pkgconf
+	qore-dev
+	samurai
+	util-linux-dev
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-uuid/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-uuid-$_gitrev"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l uuid -e '
+			if (!get_module_hash().hasKey("uuid")) { throw "LOAD-ERROR", "uuid"; }
+		'
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

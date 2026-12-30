@@ -1,0 +1,38 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-cairo-module
+pkgver=1.0.0_git20261229
+pkgrel=0
+_gitrev=develop
+pkgdesc="2D vector graphics (Cairo/librsvg) module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	cairo-dev
+	cmake
+	librsvg-dev
+	pkgconf
+	qore-dev
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-cairo/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-cairo-$_gitrev"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l cairo -e '''
+			if (!get_module_hash().hasKey("cairo")) { throw "LOAD-ERROR", "cairo"; }
+		'''
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

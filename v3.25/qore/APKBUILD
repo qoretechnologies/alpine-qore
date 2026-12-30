@@ -1,0 +1,84 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore
+pkgver=3.0.0_git20261228
+pkgrel=1
+_gitrev=35fa53d9a937399306432fa3b0dbc24d62f10407
+pkgdesc="Multithreaded, sandboxable programming language with LLVM JIT and AOT"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	apache-arrow-dev
+	bison
+	brotli-dev
+	bzip2-dev
+	c-ares-dev
+	cmake
+	eigen-dev
+	flex
+	gmp-dev
+	icu-dev
+	krb5-dev
+	liburing-dev
+	llvm-dev
+	llvm-gtest
+	llvm-static
+	lz4-dev
+	mongo-c-driver-dev
+	mpfr-dev
+	nghttp2-dev
+	nghttp3-dev
+	onnxruntime-dev
+	openssl-dev
+	pcre2-dev
+	pkgconf
+	protobuf-dev
+	samurai
+	tree-sitter-dev
+	utf8proc-dev
+	xxhash-dev
+	yaml-dev
+	zlib-dev
+	zstd-dev
+	"
+subpackages="$pkgname-dev $pkgname-doc $pkgname-tools"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/qore/archive/$_gitrev.tar.gz"
+builddir="$srcdir/qore-$_gitrev"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DSINGLE_COMPILATION_UNIT=ON \
+		-DQORE_DISABLE_JEMALLOC=ON \
+		-DQORE_WITH_ONNXRUNTIME=ON \
+		-DQORE_REQUIRE_ONNXRUNTIME=ON
+	cmake --build build
+}
+
+check() {
+	LD_LIBRARY_PATH="$builddir/build" \
+	QORE_MODULE_DIR="$builddir/build/modules/ml:$builddir/build/modules/tokenizer:$builddir/build:$builddir/qlib" \
+		"$builddir/build/qore" -n -l ml -l tokenizer -e '
+			list<int> sq = map $1 * $1, (1, 2, 3);
+			if (sq != (1, 4, 9)) { throw "TEST-ERROR", sprintf("got %y", sq); }
+			auto caps = ML::ml_get_capabilities();
+			if (!caps.has_onnx || !caps.onnx_providers.size()) {
+				throw "TEST-ERROR", sprintf("missing ONNX providers: %y", caps);
+			}
+			printf("ALPINE_SMOKE_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));
+		'
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}
+
+tools() {
+	pkgdesc="$pkgdesc (CLI tools and utilities)"
+	depends="$pkgname=$pkgver-r$pkgrel"
+	amove usr/bin/qdbg* usr/bin/qdiff usr/bin/qdp usr/bin/qfmt usr/bin/qget \
+		usr/bin/qpm usr/bin/qrest usr/bin/qschema usr/bin/qsoap \
+		usr/bin/rest usr/bin/schema-reverse usr/bin/sfrest usr/bin/sqlutil 2>/dev/null || true
+}

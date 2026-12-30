@@ -1,0 +1,37 @@
+# Maintainer: David Nichols <david@qore.org>
+pkgname=qore-process-module
+pkgver=2.3.0_git20261228
+pkgrel=0
+_gitrev=develop
+pkgdesc="Subprocess management module for Qore"
+url="https://qore.org"
+arch="x86_64 aarch64"
+license="MIT OR LGPL-2.1-only OR GPL-2.0-or-later"
+makedepends="
+	boost-dev
+	cmake
+	pkgconf
+	qore-dev
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-process/archive/$_gitrev.tar.gz"
+builddir="$srcdir/module-process-$_gitrev"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	cmake --build build
+}
+
+check() {
+	QORE_MODULE_DIR="$builddir/build:$builddir/qlib" \
+		qore -n -l process -e '
+			if (!get_module_hash().hasKey("process")) { throw "LOAD-ERROR", "process"; }
+		'
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}
