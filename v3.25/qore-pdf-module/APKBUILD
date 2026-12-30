@@ -1,7 +1,7 @@
 # Maintainer: David Nichols <david@qore.org>
 pkgname=qore-pdf-module
 pkgver=1.0.0_git20261229
-pkgrel=0
+pkgrel=1
 _gitrev=develop
 pkgdesc="PDF processing module for Qore"
 url="https://qore.org"
