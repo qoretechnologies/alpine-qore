@@ -1,8 +1,8 @@
 # Qore 3.0 Alpine Linux Repository (`alpine-qore`)
 
-APKBUILDs and signed Alpine Linux 3.25 (`x86_64`) APK packages for **Qore 3.0** (built with ONNX Runtime, tokenizer, HTTP/2, HTTP/3, and LLVM JIT) and all 35 Qore 3.0 binary modules.
+APKBUILDs and signed Alpine Linux 3.25 (`x86_64` and `aarch64`) APK packages for **Qore 3.0** (built with ONNX Runtime, tokenizer, HTTP/2, HTTP/3, and LLVM JIT) and all 35 Qore 3.0 binary modules.
 
-## Installing on Alpine 3.25 (`x86_64`)
+## Installing on Alpine 3.25 (`x86_64` and `aarch64`)
 
 1. Install the repository public signing key:
 
@@ -26,7 +26,7 @@ apk add qore
 apk add qore-pgsql-module qore-mysql-module qore-xml-module qore-ssh2-module qore-python-module
 ```
 
-## Included Packages (`v3.25` / `x86_64`)
+## Included Packages (`v3.25` / `x86_64` & `aarch64`)
 
 - `qore` (3.0 with ONNX Runtime), `qore-dev`, `qore-doc`, `qore-tools`
 - `qpid-proton`, `qpid-proton-dev` (for `qore-amqp-module`)

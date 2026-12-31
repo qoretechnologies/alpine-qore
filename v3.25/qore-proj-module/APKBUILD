@@ -12,6 +12,7 @@ makedepends="
 	pkgconf
 	proj-dev
 	qore-dev
+	qore-geos-module
 	samurai
 	"
 source="$pkgname-$pkgver.tar.gz::https://github.com/qoretechnologies/module-proj/archive/$_gitrev.tar.gz"

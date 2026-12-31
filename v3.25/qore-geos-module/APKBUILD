@@ -2,7 +2,7 @@
 pkgname=qore-geos-module
 pkgver=1.0.0_git20261229
 pkgrel=0
-_gitrev=develop
+_gitrev=16650525ab754c80b7fc7a2fc88cd42f3c318f5c
 pkgdesc="Computational geometry (GEOS) module for Qore"
 url="https://qore.org"
 arch="x86_64 aarch64"
